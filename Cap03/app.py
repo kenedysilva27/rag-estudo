@@ -11,6 +11,7 @@ from langchain_community.vectorstores import FAISS                    # Banco de
 from langchain_text_splitters import RecursiveCharacterTextSplitter   # Divide o texto em pedaços
 from langchain_core.prompts import PromptTemplate                     # Monta o prompt com variáveis
 from langchain_core.output_parsers import StrOutputParser             # Devolve a resposta como texto
+from pathlib import Path                                              # Monta caminhos de arquivo em qualquer sistema
 
 # Esconde os avisos no terminal (inclusive os de código depreciado)
 import warnings
@@ -20,7 +21,9 @@ warnings.filterwarnings('ignore')
 # Etapa 1: carregar o PDF
 # Cada página vira um Document, com o texto (page_content) e os metadados (metadata)
 # ---------------------------------------------------------------------------
-loader = PDFPlumberLoader("C:/Users/Usuario/Desktop/DataSciencyAcademy/Rag/Cap03/ArtigoDSA1.pdf")
+# O PDF deve ficar na mesma pasta deste script (ele não vai para o repositório)
+caminho_pdf = Path(__file__).parent / "ArtigoDSA1.pdf"
+loader = PDFPlumberLoader(str(caminho_pdf))
 documents = loader.load()
 
 # ---------------------------------------------------------------------------
