@@ -62,51 +62,23 @@ O PDF tem 6 páginas. Com 800/150, ele vira 21 chunks.
 | 800 / 150 | 21 | | |
 | 1500 / 200 | | | |
 
-## Como responder em uma entrevista
+## Por que o splitter se chama *Recursive*
 
-O entrevistador quer ver três coisas:
-
-1. Você sabe que não existe número mágico.
-2. Você entende o trade-off.
-3. Você escolheria os valores **medindo**, não chutando.
-
-### Resposta em português (~1 minuto)
-
-> "Não existe um valor universal. Depende do tipo de documento, das perguntas e do modelo de embedding.
->
-> O trade-off é precisão versus contexto. Chunks menores deixam a busca mais precisa, porque cada vetor representa uma ideia só, mas podem perder contexto. Chunks maiores mantêm mais contexto, mas o embedding mistura vários assuntos, a busca fica menos precisa e cada chunk ocupa mais espaço no prompt.
->
-> O overlap garante que uma ideia cortada na fronteira entre dois chunks apareça inteira em pelo menos um deles. Um ponto de partida comum é de 10 a 20% do tamanho do chunk.
->
-> Na prática, eu começo com algo entre 500 e 1000 caracteres e 10–20% de overlap para texto geral. Depois ajusto com um conjunto de avaliação: perguntas em que eu sei qual trecho tem a resposta. Meço se a busca traz esse trecho e mudo um parâmetro de cada vez. No meu projeto de RAG eu usei 800 caracteres com overlap de 150 e testei outros tamanhos com as mesmas perguntas."
-
-### Answer in English (~1 minute)
-
-> "There's no universal value. It depends on the documents, the type of questions, and the embedding model.
->
-> The trade-off is precision versus context. Smaller chunks give more precise retrieval, because each vector represents a single idea, but they can lose context. Larger chunks keep more context, but the embedding mixes several topics, so retrieval gets less precise, and each chunk takes more space in the prompt.
->
-> Overlap makes sure an idea that's cut at a chunk boundary still appears complete in at least one chunk. A common starting point is 10 to 20 percent of the chunk size.
->
-> In practice, I start with something like 500 to 1000 characters and 10–20% overlap for general text. Then I tune it with an evaluation set: questions where I know which passage holds the answer. I measure whether retrieval brings back that passage, and I change one parameter at a time. In my RAG project I used 800 characters with 150 overlap, and I tested other sizes against the same questions."
-
-**Atenção:** a última frase só vale se você fizer o exercício acima antes da entrevista, porque podem perguntar o que você descobriu.
-
-## Perguntas de follow-up
-
-**"Caracteres ou tokens?"**
-O `RecursiveCharacterTextSplitter` conta caracteres por padrão. Dá para dividir por tokens com `from_tiktoken_encoder` quando é preciso controlar o custo do prompt ou o limite de tokens de um modelo.
-
-**"Por que *Recursive*?"**
 Ele tenta cortar primeiro no ponto mais natural: parágrafo (`\n\n`), depois linha (`\n`), depois espaço. Só passa para o próximo separador se o pedaço ainda estiver grande demais. Por isso o texto tende a quebrar em lugares que fazem sentido.
 
-**"Que outras formas de chunking existem além do tamanho fixo?"**
-- Por estrutura do documento: títulos, seções, Markdown, HTML.
-- Semântico: corta onde o assunto muda, comparando embeddings de frases vizinhas.
+Passar `separators=['/']`, como numa versão anterior do `app.py`, desliga esse comportamento: o texto só pode ser cortado onde houver `/`, e os chunks saem muito maiores que o `chunk_size` (no PDF deste projeto, chegaram a 1561 caracteres com `chunk_size=200`).
 
-**"Como você sabe se o seu RAG está bom?"**
-Avaliando a busca e a geração separadamente:
+## Outras estratégias de chunking
+
+- **Tamanho fixo** (o que o `app.py` usa): simples e previsível.
+- **Por estrutura do documento:** títulos, seções, Markdown, HTML. Cada chunk respeita uma unidade de sentido do documento.
+- **Semântico:** corta onde o assunto muda, comparando embeddings de frases vizinhas.
+
+## Como avaliar se o chunking está bom
+
+Avaliar a busca e a geração separadamente:
+
 - **Busca:** o chunk certo aparece no top-k? Métricas: hit rate, recall@k.
-- **Geração:** a resposta é fiel ao contexto e não inventa nada? Isso também é chamado de *faithfulness* ou *groundedness*.
+- **Geração:** a resposta é fiel ao contexto e não inventa nada? Isso é chamado de *faithfulness* ou *groundedness*.
 
-**Dica:** "depende, o trade-off é este, e eu mediria assim", junto com um exemplo real do seu projeto, já é uma resposta de nível sênior.
+Se a busca não traz o chunk certo, nenhum prompt resolve. Por isso vale começar pela busca.

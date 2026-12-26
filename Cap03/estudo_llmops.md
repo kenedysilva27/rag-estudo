@@ -1,12 +1,14 @@
 # LLMOps
 
-Notas de estudo, escritas com minhas palavras, sobre o próximo tópico do curso. Cada conceito tem uma seção "No meu projeto", que liga a ideia ao RAG do [app.py](app.py).
+Resumo de estudo sobre LLMOps. Cada conceito tem uma seção "No meu projeto", que liga a ideia ao RAG do [app.py](app.py).
 
 ## O que é
 
 **LLMOps** (Large Language Model Operations) é o conjunto de práticas, ferramentas e processos para colocar LLMs em produção e mantê-los funcionando bem: com eficiência, confiabilidade e segurança.
 
 É a versão do **MLOps** para LLMs. A ideia é a mesma, cuidar do ciclo de vida inteiro, do desenvolvimento à manutenção contínua. A diferença é que LLMs têm necessidades próprias: são muito grandes, caros de rodar, dão respostas abertas (texto livre, não um número) e podem inventar coisas ou responder de forma enviesada.
+
+Duas consequências práticas: como a saída é texto livre, **avaliar é mais difícil** do que comparar um número com o valor esperado; e como cada requisição custa caro, **custo vira uma métrica de primeira classe**, ao lado de latência e qualidade.
 
 ## Os 7 componentes
 
@@ -72,10 +74,6 @@ LLMs podem ser enviesados ou gerar respostas inesperadas, incorretas ou prejudic
 ## Conclusão
 
 LLMOps virou essencial porque LLMs passaram a ser peças críticas em muitas aplicações. Com boas práticas, dá para usar LLMs em escala de forma confiável e eficiente, com o mínimo de risco e de custo.
-
-## Para entrevista: a resposta curta
-
-> "LLMOps é o MLOps aplicado a LLMs: as práticas para colocar e manter um LLM em produção. Cobre implantação e escala, atualização do modelo ou dos dados, monitoramento (latência, custo, qualidade), segurança e privacidade dos dados, avaliação contínua, controle de custo e mitigação de alucinação e viés. A diferença para o MLOps clássico é que a saída é texto livre, então a avaliação é mais difícil, e o custo por requisição é alto, então custo vira uma métrica de primeira classe."
 
 ## Checklist: o que falta no meu RAG para ter "LLMOps"
 
