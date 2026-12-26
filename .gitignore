@@ -14,3 +14,6 @@ arquivo.pdf
 *.pdf
 Cap03/dsarag.py
 Cap03/LEIAME.txt
+
+# Arquivos temporários do Playwright (logs e snapshots do navegador)
+.playwright-mcp/
